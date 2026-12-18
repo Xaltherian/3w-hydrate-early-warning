@@ -8,17 +8,28 @@ import pytest
 from hydrate.download import ZIP_NAME, extract, fetch_zip
 
 
+def _make_zip(path, prefix):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr(f"{prefix}dataset.ini", "[X]\nLABEL = 1\n")
+        zf.writestr(f"{prefix}0/", "")
+        zf.writestr(f"{prefix}0/WELL-00001_20170201010207.parquet", b"a")
+        zf.writestr(f"{prefix}8/SIMULATED_00001.parquet", b"b")
+        zf.writestr(f"{prefix}9/DRAWN_00001.parquet", b"c")
+        zf.writestr(f"{prefix}README.md", "not data")
+    return path
+
+
 @pytest.fixture
 def fake_zip(tmp_path):
-    src = tmp_path / "src" / "fake.zip"
-    src.parent.mkdir()
-    with zipfile.ZipFile(src, "w") as zf:
-        zf.writestr("3W/dataset/dataset.ini", "[X]\nLABEL = 1\n")
-        zf.writestr("3W/dataset/0/WELL-00001_20170201010207.parquet", b"a")
-        zf.writestr("3W/dataset/8/SIMULATED_00001.parquet", b"b")
-        zf.writestr("3W/dataset/9/DRAWN_00001.parquet", b"c")
-        zf.writestr("3W/README.md", "not data")
-    return src
+    # Laid out like the figshare 2.0.0 zip: label folders and dataset.ini at the root.
+    return _make_zip(tmp_path / "src" / "fake.zip", "")
+
+
+def test_extract_accepts_the_git_repo_layout(tmp_path):
+    z = _make_zip(tmp_path / "src" / "repo.zip", "3W-main/dataset/")
+    assert extract(z, tmp_path / "out") == 3
+    assert (tmp_path / "out" / "3w" / "dataset.ini").is_file()
 
 
 def test_extract_all_and_some_labels(fake_zip, tmp_path):

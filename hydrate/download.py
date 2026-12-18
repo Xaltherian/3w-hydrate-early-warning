@@ -36,8 +36,10 @@ ZIP_SHA256 = "c037a6a9d5dcc9b2add7b9ea413f5cff367c57bad3a93faac1d1d32da27fcbea"
 DEFAULT_DEST = Path(__file__).resolve().parent.parent / "data" / "raw"
 DATASET_DIR = "3w"  # unpacked to <dest>/3w/<label>/<file>.parquet, plus dataset.ini
 
-_PARQUET = re.compile(r"(?:^|/)dataset/(\d+)/([^/]+\.parquet)$")
-_INI = re.compile(r"(?:^|/)dataset/dataset\.ini$")
+# The 2.0.0 zip holds <label>/<file>.parquet and dataset.ini at its root. A copy of the git
+# repo has them under dataset/; both are accepted.
+_PARQUET = re.compile(r"(?:^|/)(\d+)/([^/]+\.parquet)$")
+_INI = re.compile(r"(?:^|/)dataset\.ini$")
 
 
 def sha256_of(path: Path, chunk: int = 1 << 20) -> str:
