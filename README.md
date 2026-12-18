@@ -32,7 +32,7 @@ The data stays out of git (`data/raw` is ignored). `--labels 0 8 9` unpacks only
 
 ## Why the setup matters
 
-Many public 3W models report F1 scores on random splits, where data from the same well ends up on both sides. That flatters the model. A warning is only useful if it works on a new well, and only if it comes early enough to act on, so lead time and unseen-well testing are the point here.
+A model scored on a random split can see the same well in training and in testing, and that flatters it. A warning is only useful if it works on a new well, and only if it comes early enough to act on, so lead time and unseen-well testing are the point here.
 
 ## Known limits, before I start
 
@@ -48,7 +48,7 @@ To be written.
 
 ## Status
 
-Started December 2026. So far this repo holds the question, the data source, the plan, and the plumbing: a checked download, a loader that keeps real, simulated and hand-drawn instances apart, and a leave-one-well-out splitter. Results and the write-up will land here as I do them; [TASKS.md](TASKS.md) has the order. No numbers appear here until they come out of a run.
+Started December 2026. So far this repo holds the question, the data source, the plan, and the plumbing: a checked download, a loader that keeps real, simulated and hand-drawn instances apart, and a leave-one-well-out splitter. Results and the write-up will land here as I do them; [TASKS.md](TASKS.md) has the order. No results appear here until they come out of a run.
 
 ## Licences
 
