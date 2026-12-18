@@ -1,7 +1,7 @@
 [project]
 name = "3w-hydrate-early-warning"
 version = "0.1.0"
-description = "Hydrate early warning on the Petrobras 3W dataset, tested on wells the model has never seen."
+description = "Hydrate early warning on the Petrobras 3W dataset (work in progress)."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"

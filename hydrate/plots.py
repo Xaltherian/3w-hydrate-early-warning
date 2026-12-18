@@ -11,14 +11,18 @@ from matplotlib.figure import Figure
 
 
 def _spans(values: pd.Series):
-    """(start, end, value) for each run of equal, non-missing values in a series."""
+    """(start, end, value) for each run of equal, non-missing values in a series.
+
+    A span ends where the next one starts, so a run of one sample still has a width. The last
+    span ends at the last sample.
+    """
     v = values.to_numpy()
     idx = values.index
     start = 0
     for i in range(1, len(v) + 1):
         if i == len(v) or not (v[i] == v[start] or (pd.isna(v[i]) and pd.isna(v[start]))):
             if not pd.isna(v[start]):
-                yield idx[start], idx[i - 1], v[start]
+                yield idx[start], idx[min(i, len(v) - 1)], v[start]
             start = i
 
 
