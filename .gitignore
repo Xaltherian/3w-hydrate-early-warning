@@ -5,3 +5,4 @@ __pycache__/
 data/raw/
 *.parquet
 .ipynb_checkpoints/
+*.zip.part
