@@ -112,9 +112,14 @@ def test_load_and_plot(fake_root):
 
 def test_spans():
     s = pd.Series([0, 0, 108, 108, 8, np.nan, 8])
-    assert list(plots._spans(s)) == [(0, 2, 0), (2, 4, 108), (4, 5, 8), (6, 6, 8)]
-    # A label that lasts one sample still gets a span with a width.
-    assert list(plots._spans(pd.Series([0, 108, 8]))) == [(0, 1, 0), (1, 2, 108), (2, 2, 8)]
+    assert list(plots._spans(s)) == [(0, 2, 0), (2, 4, 108), (4, 5, 8), (6, 7, 8)]
+    # A label that lasts one sample still gets a span with a width, at the end too.
+    assert list(plots._spans(pd.Series([0, 108, 8]))) == [(0, 1, 0), (1, 2, 108), (2, 3, 8)]
+    # Missing labels of any kind are skipped, not compared.
+    assert list(plots._spans(pd.Series([0, pd.NA, 8], dtype=object))) == [(0, 1, 0), (2, 3, 8)]
+    idx = pd.date_range("2020-01-01", periods=3, freq="1s")
+    spans = list(plots._spans(pd.Series([0, 0, 8], index=idx)))
+    assert spans[-1] == (idx[2], idx[2] + pd.Timedelta("1s"), 8)
 
 
 needs_data = pytest.mark.skipif(

@@ -14,15 +14,23 @@ def _spans(values: pd.Series):
     """(start, end, value) for each run of equal, non-missing values in a series.
 
     A span ends where the next one starts, so a run of one sample still has a width. The last
-    span ends at the last sample.
+    span ends one sample step after its last sample.
     """
-    v = values.to_numpy()
+    v = values.to_numpy(dtype=object)
     idx = values.index
+    step = idx[-1] - idx[-2] if len(idx) > 1 else 0
+
+    def same(a, b):
+        if pd.isna(a) or pd.isna(b):
+            return pd.isna(a) and pd.isna(b)
+        return a == b
+
     start = 0
     for i in range(1, len(v) + 1):
-        if i == len(v) or not (v[i] == v[start] or (pd.isna(v[i]) and pd.isna(v[start]))):
+        if i == len(v) or not same(v[i], v[start]):
             if not pd.isna(v[start]):
-                yield idx[start], idx[min(i, len(v) - 1)], v[start]
+                end = idx[i] if i < len(v) else idx[-1] + step
+                yield idx[start], end, v[start]
             start = i
 
 
